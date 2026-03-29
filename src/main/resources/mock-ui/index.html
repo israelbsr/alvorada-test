@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Upload Mock UI</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            font-size: 1.9rem;
+            color: #1a1a2e;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 20px;
+            color: #1a1a2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ── Drop Zone ── */
+        .drop-zone {
+            border: 2px dashed #c7d2fe;
+            border-radius: 10px;
+            padding: 36px 24px;
+            text-align: center;
+            background: #f5f7ff;
+            transition: background .2s, border-color .2s;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .drop-zone.drag-over {
+            background: #eef2ff;
+            border-color: #6366f1;
+        }
+
+        .drop-zone p {
+            color: #6b7280;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: opacity .15s, background .15s;
+        }
+
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+        .btn-primary  { background: #6366f1; color: #fff; }
+        .btn-primary:not(:disabled):hover { background: #4f46e5; }
+
+        .btn-secondary { background: #e5e7eb; color: #374151; }
+        .btn-secondary:not(:disabled):hover { background: #d1d5db; }
+
+        /* ── File info strip ── */
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 0.875rem;
+            color: #166534;
+        }
+
+        .file-info .file-icon { font-size: 1.2rem; }
+
+        /* ── Alert messages ── */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-top: 14px;
+        }
+
+        .alert-error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .alert-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+        /* ── Processing ── */
+        #processing-section {
+            text-align: center;
+            padding: 40px 32px;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #processing-status {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            border-radius: 99px;
+            height: 6px;
+            overflow: hidden;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6366f1;
+            border-radius: 99px;
+            width: 0%;
+            transition: width .3s ease;
+        }
+
+        /* ── Extracted data form ── */
+        .hint {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 9px 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #1a1a2e;
+            background: #fafafa;
+            transition: border-color .15s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: #fff;
+        }
+
+        .form-group input.input-error { border-color: #f87171; background: #fff5f5; }
+
+        .field-error {
+            display: block;
+            font-size: 0.78rem;
+            color: #b91c1c;
+            margin-top: 4px;
+            min-height: 18px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        /* ── Badge ── */
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 2px 9px;
+            border-radius: 99px;
+        }
+
+        /* ── Error card ── */
+        .error-card {
+            border-left: 4px solid #f87171;
+            text-align: center;
+        }
+
+        .error-card h2 { color: #b91c1c; justify-content: center; }
+        .error-card p  { color: #6b7280; margin-bottom: 20px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>Document Upload - Alvorada</h1>
+        <p>Upload a PDF document for workflow</p>
+    </header>
+
+    <!-- ── SECTION 1 : Upload ── -->
+    <section id="upload-section" class="card">
+        <h2>Upload Document</h2>
+
+        <div id="drop-zone" class="drop-zone" role="region" aria-label="File drop zone">
+            <p>Drag &amp; drop your PDF here, or</p>
+            <label for="file-input" class="btn btn-secondary" style="cursor:pointer;">Browse Files</label>
+            <input type="file" id="file-input" accept=".pdf" style="display:none;"
+                   aria-label="File input">
+        </div>
+
+        <div id="file-info" class="file-info" style="display:none;">
+            <span class="file-icon">📄</span>
+            <span id="file-name"></span>
+            <span id="file-size" style="color:#6b7280;"></span>
+        </div>
+
+        <div id="upload-error" class="alert alert-error" role="alert" style="display:none;"></div>
+
+        <button id="upload-btn" class="btn btn-primary" disabled>Upload &amp; Process</button>
+    </section>
+
+    <!-- ── SECTION 2 : Processing ── -->
+    <section id="processing-section" class="card" style="display:none;" aria-live="polite">
+        <div class="spinner" role="status" aria-label="Processing"></div>
+        <p id="processing-status">Processing document… please wait.</p>
+        <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+    </section>
+
+    <!-- ── SECTION 3 : Extraction failure ── -->
+    <section id="extraction-error-section" class="card error-card" style="display:none;" aria-live="assertive">
+        <h2>Extraction Failed</h2>
+        <p id="extraction-error-msg">An error occurred while processing the document.</p>
+        <button id="retry-btn" class="btn btn-secondary">Try Again</button>
+    </section>
+
+    <!-- ── SECTION 4 : Extracted data review & edit ── -->
+    <section id="extracted-data-section" class="card" style="display:none;">
+        <h2>Extracted Data <span class="badge">Review &amp; Edit</span></h2>
+        <p class="hint">The following data was automatically extracted. Please review, edit if needed, then save.</p>
+
+        <form id="extracted-form" novalidate>
+
+            <div class="form-group">
+                <label for="doc-title">Document Title *</label>
+                <input type="text" id="doc-title" name="title" placeholder="Document Title" required>
+                <span class="field-error" id="title-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="doc-author">Author</label>
+                <input type="text" id="doc-author" name="author" placeholder="Author Name">
+            </div>
+
+            <div class="form-group">
+                <label for="doc-date">Document Date</label>
+                <input type="date" id="doc-date" name="date">
+            </div>
+
+            <div class="form-group">
+                <label for="doc-version">Version</label>
+                <input type="text" id="doc-version" name="version" placeholder="e.g. 1.0">
+            </div>
+
+            <div class="form-group">
+                <label for="doc-category">Category</label>
+                <select id="doc-category" name="category">
+                    <option value="">Select category…</option>
+                    <option value="technical">Technical</option>
+                    <option value="compliance">Compliance</option>
+                    <option value="report">Report</option>
+                    <option value="manual">Manual</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="doc-description">Description</label>
+                <textarea id="doc-description" name="description" rows="4"
+                          placeholder="Document description…"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" id="save-btn" class="btn btn-primary">Save Data</button>
+                <button type="button" id="reset-btn" class="btn btn-secondary">Upload Another</button>
+            </div>
+        </form>
+
+        <div id="save-success" class="alert alert-success" role="status" style="display:none;">
+            Data saved successfully! Document has been added to the workflow.
+        </div>
+        <div id="save-error" class="alert alert-error" role="alert" style="display:none;"></div>
+    </section>
+
+</div><!-- /container -->
+
+<!--
+    Hidden checkboxes used exclusively by the test suite to simulate
+    failure scenarios without modifying production logic.
+-->
+<input type="checkbox" id="simulate-extraction-failure"
+       style="position:absolute;left:-9999px;" aria-hidden="true">
+<input type="checkbox" id="simulate-save-failure"
+       style="position:absolute;left:-9999px;" aria-hidden="true">
+
+<script>
+    'use strict';
+
+    /* ── Constants ── */
+    const MAX_FILE_SIZE_MB = 10;
+
+    const MOCK_EXTRACTED_DATA = {
+        title:       'Technical Specification Document v2.1',
+        author:      'Engineering Team',
+        date:        '2024-01-15',
+        version:     '2.1',
+        category:    'technical',
+        description: 'This document outlines the technical specifications for the new ' +
+                     'microservices architecture, including API contracts, data models, ' +
+                     'and deployment requirements.'
+    };
+
+    /* ── Element references ── */
+    const $  = id => document.getElementById(id);
+    const fileInput             = $('file-input');
+    const dropZone              = $('drop-zone');
+    const fileInfo              = $('file-info');
+    const fileNameEl            = $('file-name');
+    const fileSizeEl            = $('file-size');
+    const uploadError           = $('upload-error');
+    const uploadBtn             = $('upload-btn');
+    const uploadSection         = $('upload-section');
+    const processingSection     = $('processing-section');
+    const processingStatus      = $('processing-status');
+    const progressFill          = $('progress-fill');
+    const extractedDataSection  = $('extracted-data-section');
+    const extractionErrorSection= $('extraction-error-section');
+    const extractionErrorMsg    = $('extraction-error-msg');
+    const saveBtn               = $('save-btn');
+    const saveSuccess           = $('save-success');
+    const saveErrorEl           = $('save-error');
+    const titleError            = $('title-error');
+
+    let selectedFile = null;
+
+    /* ── File selection ── */
+    fileInput.addEventListener('change', e => {
+        if (e.target.files[0]) validateAndSetFile(e.target.files[0]);
+    });
+
+    function validateAndSetFile(file) {
+        hideEl(uploadError);
+
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            showEl(uploadError, 'Invalid file type. Only PDF files are accepted.');
+            resetFileSelection();
+            return;
+        }
+
+        const sizeMB = file.size / (1024 * 1024);
+        if (sizeMB > MAX_FILE_SIZE_MB) {
+            showEl(uploadError,
+                `File size exceeds the maximum limit of ${MAX_FILE_SIZE_MB} MB. ` +
+                `Your file is ${sizeMB.toFixed(1)} MB.`);
+            resetFileSelection();
+            return;
+        }
+
+        selectedFile          = file;
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+        fileInfo.style.display = 'flex';
+        uploadBtn.disabled     = false;
+    }
+
+    function resetFileSelection() {
+        selectedFile           = null;
+        fileInput.value        = '';
+        fileInfo.style.display = 'none';
+        uploadBtn.disabled     = true;
+    }
+
+    /* ── Drag & drop ── */
+    dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+            fileInput.files = e.dataTransfer.files;
+            validateAndSetFile(file);
+        }
+    });
+
+    /* ── Upload & process ── */
+    uploadBtn.addEventListener('click', startProcessing);
+
+    function startProcessing() {
+        if (!selectedFile) return;
+
+        uploadSection.style.display          = 'none';
+        processingSection.style.display      = 'block';
+        extractedDataSection.style.display   = 'none';
+        extractionErrorSection.style.display = 'none';
+        progressFill.style.width             = '0%';
+
+        /* Animate the progress bar */
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += Math.random() * 18;
+            if (progress > 88) progress = 88;
+            progressFill.style.width = progress + '%';
+        }, 280);
+
+        const shouldFail = $('simulate-extraction-failure').checked;
+
+        /* Simulate API processing time (2.5 s) */
+        setTimeout(() => {
+            clearInterval(progressInterval);
+            progressFill.style.width = '100%';
+
+            setTimeout(() => {
+                processingSection.style.display = 'none';
+                if (shouldFail) {
+                    showExtractionError(
+                        'The document could not be processed. ' +
+                        'The file may be corrupted or in an unsupported format.'
+                    );
+                } else {
+                    populateExtractedData(MOCK_EXTRACTED_DATA);
+                    extractedDataSection.style.display = 'block';
+                }
+            }, 300);
+        }, 2500);
+    }
+
+    /* ── Populate form ── */
+    function populateExtractedData(data) {
+        $('doc-title').value       = data.title;
+        $('doc-author').value      = data.author;
+        $('doc-date').value        = data.date;
+        $('doc-version').value     = data.version;
+        $('doc-category').value    = data.category;
+        $('doc-description').value = data.description;
+    }
+
+    function showExtractionError(msg) {
+        extractionErrorMsg.textContent           = msg;
+        extractionErrorSection.style.display = 'block';
+    }
+
+    /* ── Save ── */
+    saveBtn.addEventListener('click', saveData);
+
+    function saveData() {
+        const title = $('doc-title').value.trim();
+
+        titleError.textContent = '';
+        $('doc-title').classList.remove('input-error');
+
+        if (!title) {
+            titleError.textContent = 'Document title is required.';
+            $('doc-title').classList.add('input-error');
+            return;
+        }
+
+        if ($('simulate-save-failure').checked) {
+            showEl(saveErrorEl, 'Failed to save data. Server error occurred. Please try again.');
+            hideEl(saveSuccess);
+            return;
+        }
+
+        saveSuccess.style.display = 'block';
+        hideEl(saveErrorEl);
+        saveBtn.disabled = true;
+    }
+
+    /* ── Reset / Retry ── */
+    $('retry-btn').addEventListener('click', resetAll);
+    $('reset-btn').addEventListener('click', resetAll);
+
+    function resetAll() {
+        selectedFile                              = null;
+        fileInput.value                           = '';
+        fileInfo.style.display                    = 'none';
+        uploadBtn.disabled                        = true;
+        uploadSection.style.display               = 'block';
+        processingSection.style.display           = 'none';
+        extractedDataSection.style.display        = 'none';
+        extractionErrorSection.style.display      = 'none';
+        saveSuccess.style.display                 = 'none';
+        saveBtn.disabled                          = false;
+        progressFill.style.width                  = '0%';
+        $('extracted-form').reset();
+        titleError.textContent                    = '';
+        $('doc-title').classList.remove('input-error');
+        hideEl(uploadError);
+        hideEl(saveErrorEl);
+    }
+
+    /* ── Helpers ── */
+    function showEl(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+    function hideEl(el)      { el.style.display = 'none'; }
+</script>
+</body>
+</html>

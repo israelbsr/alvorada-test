@@ -1,0 +1,2 @@
+This is a plain text document used to verify that the upload feature
+correctly rejects non-PDF file types.

@@ -1,0 +1,1 @@
+FAKE_XLSX_CONTENT — used to test that .xlsx files are rejected by the upload feature.

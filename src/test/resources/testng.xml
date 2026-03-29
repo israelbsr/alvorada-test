@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<!--
+    TestNG suite for the Document Upload & Data Extraction feature.
+    Contains the 4 highest-priority positive tests and 4 highest-priority
+    negative tests (8 test methods total).
+
+    Positive and Negative tests are kept in separate <test> blocks so their
+    results appear as distinct groups in the HTML report.
+
+    parallel="none" is intentional: each test method spins up its own
+    ChromeDriver (via @BeforeMethod in BaseTest) so running methods in parallel
+    would only require more machine resources without any speed benefit here.
+-->
+<suite name="Document Upload &amp; Data Extraction — Test Suite"
+       verbose="1"
+       parallel="none">
+
+    <!-- Extent HTML report + screenshot-on-failure -->
+    <listeners>
+        <listener class-name="com.docupload.tests.listeners.ExtentReportListener"/>
+    </listeners>
+
+    <test name="Positive Tests — Happy Path Scenarios">
+        <classes>
+            <class name="com.docupload.tests.positive.UploadPositiveTest"/>
+        </classes>
+    </test>
+
+    <test name="Negative Tests — Error &amp; Edge-Case Scenarios">
+        <classes>
+            <class name="com.docupload.tests.negative.UploadNegativeTest"/>
+        </classes>
+    </test>
+
+</suite>
